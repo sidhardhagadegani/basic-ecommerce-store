@@ -1,0 +1,21 @@
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Databases
+database/ecommerce.db
+
+# Local development logs
+*.log
+backend.log
+frontend.log
+/backend/app/backend.log
+/frontend/frontend.log
+
+# System files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

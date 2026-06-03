@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History | NexusShop</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        glass: {
+                            card: 'rgba(30, 41, 59, 0.7)',
+                            border: 'rgba(255, 255, 255, 0.08)',
+                            bg: 'rgba(15, 23, 42, 0.9)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- Header Navigation -->
+    <nav class="glass-nav sticky top-0 left-0 w-full z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="h-10 w-10 bg-brand-500 rounded-xl flex items-center justify-center shadow-lg shadow-brand-500/30">
+                        <i class="fa-solid fa-bolt text-slate-900 text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold tracking-tight text-white">NEXUS<span class="text-brand-500 font-normal">SHOP</span></span>
+                </a>
+                <div class="flex items-center gap-4">
+                    <a href="index.html" class="text-slate-300 hover:text-brand-500 transition-colors text-sm font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-home"></i> Back to Catalog
+                    </a>
+                    <div id="auth-nav-container"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-1 w-full">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10">
+            <div>
+                <h1 class="text-3xl font-extrabold text-white">Order Dashboard</h1>
+                <p class="text-slate-400 mt-2">View and track all checkout orders submitted on this network node.</p>
+            </div>
+            
+            <button id="refresh-history-btn" class="self-start sm:self-auto py-2.5 px-4 bg-slate-800 border border-slate-700/60 hover:border-brand-500 text-slate-200 hover:text-brand-500 font-medium rounded-xl text-sm transition-all duration-300 flex items-center gap-2">
+                <i class="fa-solid fa-rotate"></i> Sync Records
+            </button>
+        </div>
+
+        <!-- History States -->
+        <div id="history-loading" class="flex flex-col items-center justify-center py-20">
+            <div class="h-12 w-12 border-4 border-brand-500/20 border-t-brand-500 rounded-full animate-spin mb-4"></div>
+            <p class="text-slate-400 font-medium">Fetching historical nodes...</p>
+        </div>
+
+        <div id="history-empty" class="hidden flex-col items-center justify-center py-20 text-center glass-panel rounded-2xl">
+            <div class="h-16 w-16 bg-slate-800/50 border border-slate-700/50 text-slate-500 rounded-full flex items-center justify-center text-2xl mb-4">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">No orders placed yet</h3>
+            <p class="text-slate-500 mt-2 max-w-sm mx-auto">You have not completed any checkout processes on this browser. Start adding items to complete checkout.</p>
+            <a href="index.html" class="mt-6 inline-flex items-center gap-2 py-3 px-6 bg-brand-500 hover:bg-brand-600 text-slate-950 font-bold rounded-xl text-sm transition-all duration-300">
+                Browse Shop
+            </a>
+        </div>
+
+        <div id="history-error" class="hidden flex-col items-center justify-center py-20 text-center glass-panel rounded-2xl border-red-500/20 bg-red-500/5">
+            <div class="h-16 w-16 bg-red-500/10 border border-red-500/20 text-red-400 rounded-full flex items-center justify-center text-2xl mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">Database Sync Failure</h3>
+            <p id="history-error-msg" class="text-slate-400 mt-2 max-w-md mx-auto">Unable to reach the history database API. Ensure the backend FastAPI service is initialized.</p>
+        </div>
+
+        <!-- Orders Table / Accordions Grid -->
+        <div id="history-list" class="space-y-6 hidden">
+            <!-- Dynamically populated orders -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 py-10 text-slate-600 text-xs text-center border-t border-slate-900 mt-16">
+        © 2026 NexusShop Inc. Internship compliance portal.
+    </footer>
+
+    <!-- History Dynamic Scripting import -->
+    <script src="js/auth.js"></script>
+    <script>
+        window.Auth.guardPage();
+    </script>
+    <script src="js/history.js"></script>
+</body>
+</html>
